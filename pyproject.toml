@@ -1,0 +1,29 @@
+[project]
+name = "sajat-gpt"
+version = "0.1.0"
+description = "Saját, nulláról tanított bájt-szintű GPT a saját kódomon"
+requires-python = ">=3.12"
+dependencies = ["torch>=2.7", "numpy"]
+
+[project.scripts]
+sajat-gpt = "sajat_gpt.general:main"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sajat_gpt"]
