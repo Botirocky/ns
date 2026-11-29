@@ -1,3 +1,5 @@
+__lazy_modules__ = ['argparse', 'math', 'time', 'dataclasses', 'pathlib', 'numpy', 'torch']
+
 import argparse
 import math
 import time
@@ -39,6 +41,7 @@ def main():
     ap.add_argument("--retegek", type=int, default=8)
     ap.add_argument("--dim", type=int, default=512)
     ap.add_argument("--kontextus", type=int, default=512)
+    ap.add_argument("--kieses", type=float, default=0.0)
     a = ap.parse_args()
 
     eszkoz = "cuda" if torch.cuda.is_available() else "cpu"
@@ -46,7 +49,7 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = True
     tanito = np.fromfile(Path(a.adat) / "tanito.bin", dtype=np.uint8)
     ellenorzo = np.fromfile(Path(a.adat) / "ellenorzo.bin", dtype=np.uint8)
-    b = Beallitas(retegek=a.retegek, dim=a.dim, fejek=a.dim // 64, kontextus=a.kontextus)
+    b = Beallitas(retegek=a.retegek, dim=a.dim, fejek=a.dim // 64, kontextus=a.kontextus, kieses=a.kieses)
     modell = GPT(b).to(eszkoz)
     print(f"{modell.parameterek() / 1e6:.1f} M paraméter, {len(tanito) / 1e6:.1f} MB tanítóadat, {eszkoz}")
     opt = torch.optim.AdamW(modell.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.1, fused=eszkoz == "cuda")

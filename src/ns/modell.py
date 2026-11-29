@@ -1,3 +1,5 @@
+__lazy_modules__ = ['math', 'dataclasses', 'torch', 'torch.nn', 'torch.nn.functional']
+
 import math
 from dataclasses import dataclass
 

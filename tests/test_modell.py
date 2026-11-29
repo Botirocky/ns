@@ -1,9 +1,11 @@
+__lazy_modules__ = ['pathlib', 'torch', 'ns.adat', 'ns.modell']
+
 from pathlib import Path
 
 import torch
 
-from sajat_gpt.adat import TITOK_TARTALOM, fajlok
-from sajat_gpt.modell import GPT, Beallitas
+from ns.adat import TITOK_TARTALOM, fajlok
+from ns.modell import GPT, Beallitas
 
 
 def test_kicsi_modell_megtanul_egy_mintat():

@@ -1,3 +1,5 @@
+__lazy_modules__ = ['argparse', 're', 'pathlib', 'numpy']
+
 import argparse
 import re
 from pathlib import Path

@@ -1,12 +1,14 @@
 [project]
-name = "sajat-gpt"
+name = "ns"
 version = "0.1.0"
-description = "Saját, nulláról tanított bájt-szintű GPT a saját kódomon"
+description = "NS – nulláról tanított, bájt-szintű GPT"
+license = "Unlicense"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["torch>=2.7", "numpy"]
 
 [project.scripts]
-sajat-gpt = "sajat_gpt.general:main"
+ns = "ns.general:main"
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
@@ -26,4 +28,4 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/sajat_gpt"]
+packages = ["src/ns"]
