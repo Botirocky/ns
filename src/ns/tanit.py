@@ -42,6 +42,8 @@ def main():
     ap.add_argument("--dim", type=int, default=512)
     ap.add_argument("--kontextus", type=int, default=512)
     ap.add_argument("--kieses", type=float, default=0.0)
+    ap.add_argument("--folytat", action="store_true")
+    ap.add_argument("--eltelt", type=float, default=0.0)
     a = ap.parse_args()
 
     eszkoz = "cuda" if torch.cuda.is_available() else "cpu"
@@ -53,15 +55,36 @@ def main():
     modell = GPT(b).to(eszkoz)
     print(f"{modell.parameterek() / 1e6:.1f} M paraméter, {len(tanito) / 1e6:.1f} MB tanítóadat, {eszkoz}")
     opt = torch.optim.AdamW(modell.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.1, fused=eszkoz == "cuda")
-    hatarido = time.time() + a.perc * 60
-    kezdet = time.time()
     ki = Path(a.ki)
     ki.parent.mkdir(parents=True, exist_ok=True)
+    allapot = ki.with_suffix(".allapot.pt")
     legjobb = float("inf")
     lepes = 0
+    eltelt = 0.0
+    if a.folytat and allapot.exists():
+        d = torch.load(allapot, map_location=eszkoz, weights_only=False)
+        modell.load_state_dict(d["sulyok"])
+        opt.load_state_dict(d["opt"])
+        lepes, eltelt, legjobb = d["lepes"], d["eltelt"], d["legjobb"]
+        print(f"folytatás: {allapot}, lépés {lepes}, {eltelt / 60:.1f} perc után")
+    elif a.folytat and ki.exists():
+        d = torch.load(ki, map_location=eszkoz, weights_only=False)
+        modell.load_state_dict(d["sulyok"])
+        lepes, legjobb, eltelt = d["lepes"], d["ellenorzo"], a.eltelt * 60
+        print(f"folytatás csak súlyokból: {ki}, lépés {lepes}, {a.eltelt:.1f} perc után (új optimalizáló)")
+    torch.manual_seed(1337 + lepes)
+    kezdet = time.time() - eltelt
+    hatarido = kezdet + a.perc * 60
+    futott = 0
+
+    def ment():
+        torch.save({"sulyok": modell.state_dict(), "opt": opt.state_dict(), "lepes": lepes, "eltelt": time.time() - kezdet,
+                    "legjobb": legjobb}, allapot.with_suffix(".tmp"))
+        allapot.with_suffix(".tmp").replace(allapot)
+
     while time.time() < hatarido:
         haladas = (time.time() - kezdet) / (a.perc * 60)
-        lr = a.lr * min(1.0, (lepes + 1) / 200) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(haladas, 1.0))))
+        lr = a.lr * min(1.0, (futott + 1) / 200) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(haladas, 1.0))))
         for g in opt.param_groups:
             g["lr"] = lr
         x, y = koteg(tanito, b.kontextus, a.koteg, eszkoz)
@@ -72,12 +95,16 @@ def main():
         torch.nn.utils.clip_grad_norm_(modell.parameters(), 1.0)
         opt.step()
         lepes += 1
+        futott += 1
         if lepes % 250 == 0:
             ell = ertekel(modell, ellenorzo, b, a.koteg, eszkoz)
             print(f"lépés {lepes:6d}  tanító {veszteseg.item():.3f}  ellenőrző {ell:.3f}  lr {lr:.2e}  {(time.time() - kezdet) / 60:.1f} perc", flush=True)
             if ell < legjobb:
                 legjobb = ell
                 torch.save({"beallitas": asdict(b), "sulyok": modell.state_dict(), "lepes": lepes, "ellenorzo": ell}, ki)
+            if lepes % 1000 == 0:
+                ment()
+    ment()
     print(f"kész: {lepes} lépés, legjobb ellenőrző veszteség {legjobb:.3f} ({legjobb / math.log(2):.2f} bit/bájt), mentve: {ki}")
 
 
