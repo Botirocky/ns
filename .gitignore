@@ -2,5 +2,5 @@ adat/
 modellek/
 .venv/
 __pycache__/
-tanitas.log
+tanitas*.log
 adat-nagy/
