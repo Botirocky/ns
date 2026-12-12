@@ -32,3 +32,12 @@ def test_titkok_kimaradnak(tmp_path: Path):
     (tmp_path / ".venv" / "csomag.py").write_text("x = 1\n")
     assert [p.name for p in fajlok(tmp_path)] == ["jo.py"]
     assert TITOK_TARTALOM.search(b"token = 'ghp_" + b"a" * 30 + b"'")
+
+
+def test_gyorsitotar_ugyanazt_adja():
+    torch.manual_seed(1)
+    m = GPT(Beallitas(kontextus=64, retegek=2, fejek=2, dim=32)).eval()
+    eleje = torch.randint(0, 256, (1, 10))
+    gyors = bytes(m.general(eleje, 20, homerseklet=0.01, top_k=1))
+    lassu = bytes(m.general(eleje, 60, homerseklet=0.01, top_k=1))
+    assert gyors == lassu[:20]

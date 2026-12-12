@@ -22,6 +22,18 @@ Rendszerszintű parancs: `uv tool install --editable .` → `ns`.
 
 Teszt: `uv run pytest`
 
+## Kódkiegészítés (Neovim)
+
+`ns-szerver` betölti a modellt, és a `127.0.0.1:8799/kieg` címen kiegészít (KV-cache-sel ~0,15 s):
+
+```sh
+curl -s --data-binary '{"elotte":"def main():\n    "}' http://127.0.0.1:8799/kieg
+```
+
+Mezők: `elotte` (a kurzor előtti szöveg), `hossz` (bájt, alap 96), `sorok` (alap 3), `homerseklet` (alap 0,2).
+
+Neovimben a `ns_kieg.lua` szürke szövegként mutatja a javaslatot: `Alt+L` elfogad, `Alt+H` elvet, `:NSKieg` be/ki.
+
 ## Licenc
 
 A kód Unlicense: közkincs, bárki bármire szabadon használhatja (`LICENSE`). A betanított súly (`modellek/`) nem része a repónak.
